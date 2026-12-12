@@ -19,8 +19,16 @@ COPY ${MODULE}/src ${MODULE}/src
 # Tests, formatting and coverage run in CI (./mvnw verify); the image build only packages.
 # sharing=locked: compose/bake build api and analyzer in parallel; they must not write the same
 # Maven repository at once (seen locally as an intermittent build failure).
+# The wrapper fetches Maven itself with busybox wget, which has no retry, and Maven Central
+# answers HTTP 429 under load (2026-12-12 publish), so fetch it first with a few spaced tries.
+# Artifact downloads retry through .mvn/maven.config.
 RUN --mount=type=cache,target=/root/.m2,sharing=locked \
-    ./mvnw -B -q -pl ${MODULE} -am package \
+    for try in 1 2 3 4 5; do \
+      ./mvnw -q -v >/dev/null && break; \
+      [ "$try" -lt 5 ] || exit 1; \
+      sleep $((try * 15)); \
+    done \
+ && ./mvnw -B -q -pl ${MODULE} -am package \
       -DskipTests -Djacoco.skip=true -Dspotless.check.skip=true -Dcheckstyle.skip=true \
  && java -Djarmode=tools -jar ${MODULE}/target/${MODULE}-*.jar extract --layers --destination /layers \
  && mv /layers/application/${MODULE}-*.jar /layers/application/app.jar

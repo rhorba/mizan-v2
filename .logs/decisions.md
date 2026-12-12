@@ -95,3 +95,6 @@ Owner chose "try a newer Keycloak image, renew only what it can't fix". 26.8.2-4
 
 ### [2026-12-12] SECURITY — mizan-web nginx exceptions to 2026-12-31
 Owner chose "add a short exception" (over waiting). 6 nginx CVEs fixed in 1.30.7, no nginx-unprivileged image yet; all in unused features (mail, HTTP/2, HTTP/3, TLS, resolver). docker/web/trivyignore.yaml; PR stack scan now reads docker/<image>/trivyignore.yaml like the publish scan.
+
+### [2026-12-12] DECISION — retry Maven Central downloads (owner said yes)
+.mvn/maven.config raises the resolver's HTTP retries from 3 to 8, 10 s apart (Maven 3.10.0 ships Resolver 2.0.24; 429 and 503 are retried by default, honouring Retry-After). The app image fetches the Maven distribution with up to 5 spaced tries before building, because the wrapper's wget does not retry. Rejected: a Maven mirror or proxy (new infrastructure for a transient limit).

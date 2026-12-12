@@ -571,3 +571,5 @@ Main run 41123454334 re-run green; publish/promote done, env/preprod 0253993. Fa
 ### [2026-12-12] fix/base-image-cves-2026-12 — spring-app, web, backup and kafka images take every fixed Alpine package (`apk upgrade --no-cache`) instead of one named package, so new Alpine CVEs stop turning the image scan red between digest bumps. Not built locally (no Docker daemon in this session): CI on the draft PR is the check.
 
 ### [2026-12-12] Keycloak 26.8.1 → 26.8.2-4 (owner chose "try a newer Keycloak image" over renewing the expired exceptions). Digest b12c63c2… is the 26.8.2-4 / latest manifest list published 2026-12-07 (read from Docker Hub's mirror of the same tags; quay.io not reachable from this session, CI pulls from quay.io and is the check). KeycloakTokenTests container tag bumped to match.
+
+### [2026-12-12] fix/maven-download-retries — .mvn/maven.config (resolver retries 8 × 10 s) and a spaced retry for the Maven distribution download in docker/spring-app.Dockerfile. Checked locally that Maven 3.10.0 reads the config; CI on the PR is the real check.
