@@ -1,25 +1,22 @@
 # Trivy exceptions for the Keycloak image ONLY (CI passes --ignorefile for mizan-keycloak:local).
 # Each entry expires: after expired_at Trivy reports the finding again and CI turns red.
+# 2026-12-12: moving to 26.8.2-4 fixed CVE-2026-114406 (ca-certificates), CVE-2026-91415 and the
+# 2026-12 OpenJDK CVEs, so those entries were removed. The two below are what 26.8.2-4 cannot fix.
 vulnerabilities:
-  - id: CVE-2026-114406
-    expired_at: 2026-11-30
-    statement: >-
-      ca-certificates in quay.io/keycloak/keycloak:26.8.1 (ubi9-micro). The fixed package
-      (2026.2.92_v9.0.319-90.3.el9_8) is only in RHEL subscription repos, not in UBI, and no newer
-      Keycloak image exists (checked 2026-10-23). Keycloak runs locally and in CI only until Epic 7.
-      Accepted by the owner on 2026-10-23; recheck on every Keycloak release and before preprod.
   - id: CVE-2026-102554
-    expired_at: 2026-11-30
+    expired_at: 2027-01-15
     statement: >-
-      guava 33.6.0-jre bundled in quay.io/keycloak/keycloak:26.8.1 (/opt/keycloak/lib), denial of
-      service; fixed in 33.7.2, but 26.8.1 is the newest Keycloak image (checked 2026-10-28) and
-      replacing a library inside Keycloak is untested by upstream. Keycloak runs locally and in CI
-      only until Epic 7. Accepted by the owner on 2026-10-28; recheck on every Keycloak release
-      and before preprod.
-  - id: CVE-2026-91415
-    expired_at: 2026-11-30
+      guava 33.6.0-jre bundled in quay.io/keycloak/keycloak:26.8.2-4 (/opt/keycloak/lib), denial of
+      service; fixed in 33.7.2, but 26.8.2-4 is the newest Keycloak image (checked 2026-12-12) and
+      replacing a library inside Keycloak is untested by upstream. First accepted by the owner on
+      2026-10-28; renewed on 2026-12-12 when the owner chose a newer image and renewing only what it
+      cannot fix. Recheck on every Keycloak release.
+  - id: CVE-2026-136270
+    expired_at: 2027-01-15
     statement: >-
-      java-21-openjdk-headless 21.0.12.1 in quay.io/keycloak/keycloak:26.8.1 (Oracle CPU 2026-10,
-      font rendering); fixed in 21.0.13, but 26.8.1 and its rebuild 26.8.1-1 both ship 21.0.12.1
-      and ubi9-micro has no package manager (checked 2026-10-30). Keycloak renders no fonts from
-      untrusted input. Accepted by the owner on 2026-10-30; recheck on every Keycloak release.
+      glibc 2.34-290.el9_9 in quay.io/keycloak/keycloak:26.8.2-4 (ubi9-micro), privilege escalation
+      in AT_SECURE (setuid/setgid) programs through OUTPUT_CHARSET; fixed in 2.34-290.el9_9.2, but
+      26.8.2-4 is the newest Keycloak image (checked 2026-12-12) and ubi9-micro has no package
+      manager. Keycloak runs as uid 10002 with all capabilities dropped and no privilege escalation
+      (deploy/base), so there is no setuid step to abuse. Accepted on 2026-12-12 under the owner's
+      choice above. Recheck on every Keycloak release.

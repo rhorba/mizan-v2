@@ -101,3 +101,6 @@ Resumed from SESSION_END 2026-10-31. Target: finish B5 (7.4): public smoke, vide
 ### [2026-11-02] SESSION_END — Sprint 6 v2.0 live; alerts closed
 Done: 43 alerts closed, all workloads non-root above UID 10000, Kafka 4.4.0, otel-lgtm rebuilt with signed plugins, CSP sign-in fix (#36), backups proven unattended, restore proven with contract data, public smoke passed, video .recordings/v2.0-2026-11-02.webm, coverage 95.3%.
 Next: merge chore/s6-release-close. Owner: rotate Gmail app password and Anthropic key (expires 2026-11-25). Watch: R-ANALYZER-REDELIVERY, R-BACKUP-ALERT, 3 Keycloak exceptions expire 2026-11-30, Tempo plugin false positives expire 2027-02-01, owner IP dynamic, otel-lgtm pins need manual upgrades.
+
+### [2026-12-12] SESSION_START — post-v2.0 upkeep
+Resumed from SESSION_END 2026-11-02 at the owner's request ("do them"). Found: no CI run on main since Nov 2 except uptime (green) and Dependabot updates; all 22 open Dependabot PRs red since Dec 10. Phase: UNDERSTAND (resumption); owner's "do them" taken as the go-ahead through BRAINSTORM/PLAN for the 🟢 fix only.

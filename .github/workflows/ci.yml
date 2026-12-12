@@ -299,9 +299,11 @@ jobs:
           for image in mizan-api:local mizan-analyzer:local mizan-keycloak:local mizan-web:local mizan-backup:local; do
             echo "::group::$image"
             ignore=()
-            # Time-boxed, documented exceptions for the Keycloak base image only.
-            if [ "$image" = mizan-keycloak:local ]; then
-              ignore=(--ignorefile /repo/docker/keycloak/trivyignore.yaml)
+            # Time-boxed, documented exceptions per image, the same file the publish scan reads.
+            name="${image%:local}"
+            ignorefile="docker/${name#mizan-}/trivyignore.yaml"
+            if [ -f "$ignorefile" ]; then
+              ignore=(--ignorefile "/repo/$ignorefile")
             fi
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/repo:ro" "$TRIVY_IMAGE" \
               image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \

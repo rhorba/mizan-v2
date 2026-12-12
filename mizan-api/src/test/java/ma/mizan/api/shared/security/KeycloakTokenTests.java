@@ -48,7 +48,7 @@ class KeycloakTokenTests {
 
   @Container
   static final KeycloakContainer KEYCLOAK =
-      new KeycloakContainer("quay.io/keycloak/keycloak:26.8.1")
+      new KeycloakContainer("quay.io/keycloak/keycloak:26.8.2-4")
           .withRealmImportFile("keycloak/realm-mizan.json")
           .withCopyFileToContainer(
               MountableFile.forHostPath("../docker/keycloak/password-blacklist.txt"),

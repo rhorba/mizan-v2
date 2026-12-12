@@ -1,0 +1,27 @@
+# Trivy exceptions for the mizan-web image ONLY (CI passes --ignorefile for mizan-web).
+# Each entry expires: after expired_at Trivy reports the finding again and CI turns red.
+# All six are fixed in nginx 1.30.7, but no nginxinc/nginx-unprivileged image with it was published
+# yet (newest 1.30.6 / 1.31.7, 2026-10-19; checked 2026-12-12). Each sits in a feature that
+# mizan-web/nginx.conf does not use: it serves plain HTTP/1.1 on 8080 behind Traefik (TLS ends
+# there), with no mail, HTTP/2, HTTP/3 or resolver directives. Accepted by the owner on 2026-12-12
+# ("add a short exception"). Bump NGINX_IMAGE in docker/web.Dockerfile and delete this file once
+# a fixed image exists.
+vulnerabilities:
+  - id: CVE-2026-113425
+    expired_at: 2026-12-31
+    statement: nginx use-after-free in the mail proxy; mail module not configured.
+  - id: CVE-2026-121810
+    expired_at: 2026-12-31
+    statement: nginx use-after-free with HTTP/3; no quic/http3 listener.
+  - id: CVE-2026-123007
+    expired_at: 2026-12-31
+    statement: nginx HTTP/2 flow control window overflow; no http2 listener.
+  - id: CVE-2026-123633
+    expired_at: 2026-12-31
+    statement: nginx use-after-free with HTTP/2; no http2 listener.
+  - id: CVE-2026-118899
+    expired_at: 2026-12-31
+    statement: nginx denial of service via a crafted TLS connection; no ssl listener, TLS ends at Traefik.
+  - id: CVE-2026-123634
+    expired_at: 2026-12-31
+    statement: nginx use-after-free in the resolver; no resolver directive.
