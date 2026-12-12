@@ -89,3 +89,6 @@ Backup: CronJob nightly 02:30 UTC, own image (postgres:18.6-alpine + age + curl,
 Time-boxed Trivy exception to 2026-11-30 (docker/keycloak/trivyignore.yaml), same policy as guava/ca-certificates. No fixed Keycloak image (26.8.1 and 26.8.1-1 both JDK 21.0.12.1; ubi9-micro has no package manager). Rejected: B JDK swap (untested upstream), C wait (CI red). Verified locally: Trivy exit 0 with the ignorefile.
 
 ### [2026-11-02] DECISION — S6 B5 security alerts: fix everything (owner chose 🔴 over the recommended 🟡, risk to preprod accepted)
+
+### [2026-12-12] SECURITY — Keycloak 26.8.2-4 exceptions renewed to 2027-01-15
+Owner chose "try a newer Keycloak image, renew only what it can't fix". 26.8.2-4 cut the Keycloak scan from 13 to 2 findings: guava CVE-2026-102554 (renewed) and glibc CVE-2026-136270 (new; no setuid path: uid 10002, allowPrivilegeEscalation false, drop ALL). Removed the fixed CVE-2026-114406 and CVE-2026-91415 entries.
