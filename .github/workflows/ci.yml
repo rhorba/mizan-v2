@@ -47,7 +47,7 @@ jobs:
           cache: maven
       - name: Java — Enforcer, Spotless, Checkstyle
         run: ./mvnw -B -ntp validate
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -135,7 +135,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -424,7 +424,7 @@ jobs:
           export CLAMAV_DB="$RUNNER_TEMP/clamav-db" MIZAN_CLAMAV_HOST=clamav
           sed -i 's/^MIZAN_CLAMAV_HOST=$/MIZAN_CLAMAV_HOST=clamav/' .env
           docker compose --profile apps --profile mail --profile av up -d --wait --wait-timeout 600
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
