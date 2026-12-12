@@ -1,6 +1,7 @@
-# Trivy exceptions for mizan-otel-lgtm ONLY, limited to the Tempo datasource plugin binary.
+# Trivy exceptions for mizan-otel-lgtm ONLY, each limited to one binary.
 # After expired_at Trivy reports the finding again and CI turns red.
-# The plugin pins github.com/grafana/tempo at v1.5.1-0.20260910130453-bcfe9f230c1d. That Go
+#
+# Tempo datasource plugin: the plugin pins github.com/grafana/tempo at v1.5.1-0.20260910130453-bcfe9f230c1d. That Go
 # pseudo-version sorts below the fixed releases, but the commit already contains both fixes.
 vulnerabilities:
   - id: CVE-2026-28377
@@ -15,3 +16,22 @@ vulnerabilities:
     statement: >-
       False positive. Fix PR grafana/tempo#6525 (650eb198) is an ancestor of bcfe9f230c1d: GitHub
       compare reports ahead=716 behind=0 (checked 2026-11-02).
+
+  # Tempo server: no Tempo release has the fixed collector config modules yet (v3.1.2 pins
+  # configgrpc/confighttp v0.153.0), and bumping them alone breaks the Tempo build.
+  - id: GHSA-vf52-ppm4-c35w
+    paths: ["otel-lgtm/tempo/tempo"]
+    expired_at: 2027-01-31
+    statement: >-
+      Not reachable. The fix bounds the zstd decoder window in configgrpc/confighttp (collector
+      v1.71.0/v0.165.0, #16280), a memory DoS. Tempo's OTLP receivers in otel-lgtm's tempo-config.yaml
+      listen only on 127.0.0.1:4417 and 127.0.0.1:4418 and are fed only by the in-container collector,
+      which is built with v1.72.0. Remove when a Tempo release has the fix (checked 2026-12-12).
+  # Grafana server: 13.3.2 is the newest release, and its build fails with the fixed openfga.
+  - id: CVE-2026-137181
+    paths: ["otel-lgtm/grafana/bin/grafana"]
+    expired_at: 2027-01-31
+    statement: >-
+      Not reachable. Grafana uses openfga only in pkg/services/authz/zanzana, behind the
+      experimental feature toggle "zanzana", off by default; mizan sets no feature toggles.
+      Remove when a Grafana release ships openfga 1.23.0 or later (checked 2026-12-12).

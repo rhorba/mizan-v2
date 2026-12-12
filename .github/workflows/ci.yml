@@ -303,8 +303,8 @@ jobs:
           cache-from: type=gha,scope=backup
           cache-to: type=gha,scope=backup,mode=max
       # clamav and kafka are only built in publish on main otherwise, so a base image CVE showed up
-      # there first and stopped preprod (run 48981034292). otel-lgtm is left to publish: it takes
-      # too long to compile here.
+      # there first and stopped preprod (run 48981034292). otel-lgtm compiles too long for this
+      # job; otel-lgtm-scan checks it on pull requests that change it.
       - name: Build mizan-clamav image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -342,6 +342,51 @@ jobs:
       - name: Stop stack
         if: always()
         run: docker compose --profile '*' down -v
+
+  # publish is the first place otel-lgtm was built, so its CVEs only showed up on main, after the
+  # merge (run 48984241311). On a pull request that changes it, build it (amd64) and scan it here.
+  otel-lgtm-scan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    # Compiles Tempo, Pyroscope and the collector; about 35 minutes with a cold cache.
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Changed?
+        id: changed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet "$BASE_SHA" HEAD -- docker/otel-lgtm.Dockerfile docker/otel-lgtm/; then
+            echo "otel-lgtm is unchanged; nothing to scan."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        if: steps.changed.outputs.run == 'true'
+      - name: Build mizan-otel-lgtm image (linux/amd64)
+        if: steps.changed.outputs.run == 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: docker
+          file: docker/otel-lgtm.Dockerfile
+          platforms: linux/amd64
+          tags: mizan-otel-lgtm:local
+          load: true
+          cache-from: |
+            type=gha,scope=publish-mizan-otel-lgtm
+            type=gha,scope=otel-lgtm
+          cache-to: type=gha,scope=otel-lgtm,mode=max
+      - name: Trivy — mizan-otel-lgtm (fixable HIGH/CRITICAL)
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/repo:ro" "$TRIVY_IMAGE" \
+            image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+            --ignorefile /repo/docker/otel-lgtm/trivyignore.yaml mizan-otel-lgtm:local
 
   e2e:
     runs-on: ubuntu-24.04
