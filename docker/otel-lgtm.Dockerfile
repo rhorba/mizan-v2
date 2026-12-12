@@ -5,6 +5,7 @@
 # On every upgrade: repin the commits and digests, and re-run Trivy.
 ARG GO_IMAGE=golang:1.27.5-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1
 ARG GO_JOSE=v4.1.6
+ARG LGTM_IMAGE=grafana/otel-lgtm:0.43.0@sha256:6e5adca86c16a083ab3b0b64a2b023e0edf2ab4aafd2135482fabc2e0e443de2
 
 FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS go-base
 RUN apk add --no-cache git
@@ -67,8 +68,34 @@ RUN set -eu; \
 # Prometheus 3.17.0: otel-lgtm 0.43.0 bundles 3.16.0, which still has the vulnerable golang.org/x/net.
 FROM prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c AS prometheus
 
-FROM grafana/otel-lgtm:0.43.0@sha256:6e5adca86c16a083ab3b0b64a2b023e0edf2ab4aafd2135482fabc2e0e443de2
+# otel-lgtm runs on UBI 9 micro, which has no package manager, so fixed UBI packages arrive only
+# with a new otel-lgtm release. Red Hat's way to change a micro root is dnf --installroot from a
+# full UBI image: upgrade a copy of the image's root, then copy only the files of the packages that
+# changed, plus the rpm database, into the image (copying the whole root would duplicate it).
+FROM ${LGTM_IMAGE} AS lgtm
+FROM redhat/ubi9:9.9@sha256:b53a088876cc7b894a4facb45f9e9833bd13f33c017208932ad24d263314c7b9 AS ospatch
+COPY --from=lgtm / /mnt/rootfs/
+RUN set -eu; root=/mnt/rootfs; \
+    pkgs() { rpm --root "$root" -qa --qf '%{NAME}\t%{EVR}.%{ARCH}\n' | grep -v '^gpg-pubkey' | sort; }; \
+    pkgs > /tmp/before; \
+    mkdir -p "$root/etc/pki/rpm-gpg" && cp -n /etc/pki/rpm-gpg/* "$root/etc/pki/rpm-gpg/" || :; \
+    dnf --installroot="$root" --releasever=9 --setopt=reposdir=/etc/yum.repos.d \
+        --setopt=install_weak_deps=0 --nodocs -y upgrade; \
+    dnf --installroot="$root" --setopt=reposdir=/etc/yum.repos.d clean all; \
+    pkgs > /tmp/after; \
+    echo "Upgraded:"; comm -13 /tmp/before /tmp/after; \
+    mkdir /out; cd "$root"; \
+    comm -13 /tmp/before /tmp/after | cut -f1 | while read -r pkg; do \
+      rpm --root "$root" -ql "$pkg" | while read -r f; do \
+        if [ -L ".$f" ] || { [ -e ".$f" ] && [ ! -d ".$f" ]; }; then cp -a --parents ".$f" /out/; fi; \
+      done; \
+    done; \
+    cp -a --parents ./var/lib/rpm /out/; \
+    if [ -e ./etc/ld.so.cache ]; then cp -a --parents ./etc/ld.so.cache /out/; fi
+
+FROM lgtm
 LABEL org.opencontainers.image.source="https://github.com/rhorba/mizan-v2"
+COPY --from=ospatch /out/ /
 COPY --from=prometheus /bin/prometheus /bin/promtool /otel-lgtm/prometheus/
 COPY --from=tempo /out/tempo /otel-lgtm/tempo/tempo
 COPY --from=pyroscope /out/pyroscope /otel-lgtm/pyroscope/pyroscope
