@@ -43,6 +43,13 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
+          # Same key as test-backend, which saves the full repository. Read-only here: lint
+          # finishes first, and a cache saved after `validate` holds only a few plugins, which
+          # left every test-backend run downloading most of Maven Central (HTTP 429, 2026-12-12).
+          cache-dependency-path: |
+            **/pom.xml
+            .mvn/maven.config
+          cache-read-only: true
       - name: Java — Enforcer, Spotless, Checkstyle
         run: ./mvnw -B -ntp validate
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -81,7 +88,8 @@ jobs:
 
   test-backend:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Room for .mvn/maven.config's download retries when the cache is cold.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -91,6 +99,10 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
+          # This job resolves every dependency and plugin, so its cache is the one to keep.
+          cache-dependency-path: |
+            **/pom.xml
+            .mvn/maven.config
       - name: Unit + architecture tests, JaCoCo gate 80 %
         # Formatting and Checkstyle already run in the lint job.
         run: ./mvnw -B -ntp verify -Dspotless.check.skip=true -Dcheckstyle.skip=true
