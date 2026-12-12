@@ -575,3 +575,5 @@ Main run 41123454334 re-run green; publish/promote done, env/preprod 0253993. Fa
 ### [2026-12-12] fix/maven-download-retries — .mvn/maven.config (resolver retries 8 × 10 s) and a spaced retry for the Maven distribution download in docker/spring-app.Dockerfile. Checked locally that Maven 3.10.0 reads the config; CI on the PR is the real check.
 
 ### [2026-12-12] fix/maven-google-mirror — Maven, project dependencies and the Kafka jars come from Google's mirror of Maven Central. Checked locally: effective settings show the mirror from the root and from a module directory, ./mvnw fetched and verified Maven 3.10.0 from it, and a cold `dependency:resolve` for mizan-api succeeded with every download from the mirror.
+
+### [2026-12-12] fix/clamav-base-cves — clamav/clamav-debian 1.5.4 → 1.5.5 (index digest 486d0e5f…, amd64 and arm64 checked on Docker Hub) plus `apt-get upgrade`; ci.yml stack job builds and Trivy-scans mizan-clamav and mizan-kafka. Not built locally (no Docker daemon): CI on the PR is the check.

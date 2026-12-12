@@ -1,8 +1,12 @@
 # syntax=docker/dockerfile:1
 # Non-root ClamAV, published to our registry. The upstream image starts as root to chown the
 # database and then drops to the clamav user; here the volume comes from fsGroup instead.
-FROM clamav/clamav-debian:1.5.4@sha256:cce3e1a43ae2bb40e11335c52c0e1e98273b12fa3d587e617f63a6907cc4b70b
+FROM clamav/clamav-debian:1.5.5@sha256:486d0e5f2f54efe773304043ea26b74b1e4d64d7d22c54b32e596ad3634c58fd
 LABEL org.opencontainers.image.source="https://github.com/rhorba/mizan-v2"
+# Take every fixed Debian package, so new Debian CVEs stop failing the publish scan between bumps.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 RUN sed -i '/^User clamav/d' /etc/clamav/clamd.conf \
     && sed -i '/^DatabaseOwner/d' /etc/clamav/freshclam.conf
 COPY --chmod=0755 clamav/start.sh /usr/local/bin/mizan-clamav

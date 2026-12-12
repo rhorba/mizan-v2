@@ -302,9 +302,30 @@ jobs:
           load: true
           cache-from: type=gha,scope=backup
           cache-to: type=gha,scope=backup,mode=max
+      # clamav and kafka are only built in publish on main otherwise, so a base image CVE showed up
+      # there first and stopped preprod (run 48981034292). otel-lgtm is left to publish: it takes
+      # too long to compile here.
+      - name: Build mizan-clamav image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: docker
+          file: docker/clamav.Dockerfile
+          tags: mizan-clamav:local
+          load: true
+          cache-from: type=gha,scope=clamav
+          cache-to: type=gha,scope=clamav,mode=max
+      - name: Build mizan-kafka image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: docker
+          file: docker/kafka.Dockerfile
+          tags: mizan-kafka:local
+          load: true
+          cache-from: type=gha,scope=kafka
+          cache-to: type=gha,scope=kafka,mode=max
       - name: Trivy — images (fixable HIGH/CRITICAL)
         run: |
-          for image in mizan-api:local mizan-analyzer:local mizan-keycloak:local mizan-web:local mizan-backup:local; do
+          for image in mizan-api:local mizan-analyzer:local mizan-keycloak:local mizan-web:local mizan-backup:local mizan-clamav:local mizan-kafka:local; do
             echo "::group::$image"
             ignore=()
             # Time-boxed, documented exceptions per image, the same file the publish scan reads.
