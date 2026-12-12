@@ -92,3 +92,6 @@ Time-boxed Trivy exception to 2026-11-30 (docker/keycloak/trivyignore.yaml), sam
 
 ### [2026-12-12] SECURITY — Keycloak 26.8.2-4 exceptions renewed to 2027-01-15
 Owner chose "try a newer Keycloak image, renew only what it can't fix". 26.8.2-4 cut the Keycloak scan from 13 to 2 findings: guava CVE-2026-102554 (renewed) and glibc CVE-2026-136270 (new; no setuid path: uid 10002, allowPrivilegeEscalation false, drop ALL). Removed the fixed CVE-2026-114406 and CVE-2026-91415 entries.
+
+### [2026-12-12] SECURITY — mizan-web nginx exceptions to 2026-12-31
+Owner chose "add a short exception" (over waiting). 6 nginx CVEs fixed in 1.30.7, no nginx-unprivileged image yet; all in unused features (mail, HTTP/2, HTTP/3, TLS, resolver). docker/web/trivyignore.yaml; PR stack scan now reads docker/<image>/trivyignore.yaml like the publish scan.
