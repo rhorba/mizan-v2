@@ -567,3 +567,5 @@ Main run 41123454334 re-run green; publish/promote done, env/preprod 0253993. Fa
 ### [2026-11-02] PR #36 merged (owner instruction). CI green on re-run after R-ANALYZER-REDELIVERY flake.
 ### [2026-11-02] VIDEO_RECORDED .recordings/v2.0-2026-11-02.webm (public happy path: sign in, upload, live status, result, history). Public smoke passed on arm64 preprod.
 ### [2026-11-02] Restore test with contract data passed (mizan-20261102T152249Z.dump.age): contracts 1, analyses 1, users 2, realms 2, tables 107, identical to live; R-RESTORE-EMPTY closed.
+
+### [2026-12-12] fix/base-image-cves-2026-12 — spring-app, web, backup and kafka images take every fixed Alpine package (`apk upgrade --no-cache`) instead of one named package, so new Alpine CVEs stop turning the image scan red between digest bumps. Not built locally (no Docker daemon in this session): CI on the draft PR is the check.

@@ -18,12 +18,12 @@ RUN npx ng build --configuration ${NG_CONFIGURATION}
 # === Runtime ===
 FROM ${NGINX_IMAGE}
 LABEL org.opencontainers.image.source="https://github.com/rhorba/mizan-v2"
-# CVE-2026-111497 (CRITICAL): the pinned base ships brotli-libs 1.2.0-r1; Alpine has 1.2.1-r0.
-# Drop the upgrade once the nginx digest above is bumped to an image that includes the fix.
+# Alpine fixes reach the repositories before a new nginx digest does (brotli-libs in 2026-10,
+# busybox/expat/OpenSSL in 2026-12), so take every fixed package at build time.
 # curl is not needed at runtime (probes come from the kubelet); removing it also removes
 # CVE-2026-92392 (HIGH, curl/libcurl).
 USER root
-RUN apk upgrade --no-cache brotli-libs && apk del --no-cache curl
+RUN apk upgrade --no-cache && apk del --no-cache curl
 USER 10101
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/dist/mizan-web/browser/ /usr/share/nginx/html/

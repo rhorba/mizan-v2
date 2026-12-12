@@ -134,3 +134,8 @@ Policies correct (postgres ingress allows app=backup; backup egress 5432). kube-
 ### [2026-11-02] CI RED on main run 41452626955: publish mizan-otel-lgtm failed on a sum.golang.org stream error during go mod download (transient). Promote skipped, preprod 52177e8 unchanged. Re-running failed job.
 
 ### [2026-11-02] BUG (v2.0 blocker, since S6 B1): mizan-web CSP connect-src self blocks the OIDC discovery call to the auth host, so public sign-in cannot start. Found by first run of the public smoke. Fix: allow exactly the auth origin.
+
+### [2026-12-12] CI RED on every Dependabot PR since 2026-12-10 (e.g. runs 48651053096, 48650905828)
+stack job, "Trivy — images": mizan-api:local (alpine 3.24.3) 14 fixable HIGH (busybox/ssl_client CVE-2026-140044, OpenSSL CVE-2026-107494 + CVE-2026-124709, expat ×4, libfontenc CVE-2026-109908). The loop stops at the first image, so later images were not scanned. Separate e2e failure in run 48651053096 was a Maven Central 429 while downloading the Maven wrapper (transient). Fix: fix/base-image-cves-2026-12 (all fixed Alpine packages at build time).
+### [2026-12-12] OPEN — Keycloak Trivy exceptions (CVE-2026-114406, CVE-2026-102554, CVE-2026-91415) expired 2026-11-30
+Once mizan-api passes, the stack job reaches mizan-keycloak:local and these three come back unless a newer Keycloak image fixes them. Renewing or replacing them is the owner's call (each was accepted by the owner); quay.io was not reachable from this session to check for a newer image.
