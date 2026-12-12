@@ -42,14 +42,9 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
+          # Keeps its own small key (validate-phase plugins only). test-backend uses a separate
+          # key so the full repository it resolves is saved too (HTTP 429, 2026-12-12).
           cache: maven
-          # Same key as test-backend, which saves the full repository. Read-only here: lint
-          # finishes first, and a cache saved after `validate` holds only a few plugins, which
-          # left every test-backend run downloading most of Maven Central (HTTP 429, 2026-12-12).
-          cache-dependency-path: |
-            **/pom.xml
-            .mvn/maven.config
-          cache-read-only: true
       - name: Java — Enforcer, Spotless, Checkstyle
         run: ./mvnw -B -ntp validate
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -99,7 +94,8 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
-          # This job resolves every dependency and plugin, so its cache is the one to keep.
+          # This job resolves every dependency and plugin, so it needs its own key: lint saves
+          # the pom-only key first with just the validate-phase plugins.
           cache-dependency-path: |
             **/pom.xml
             .mvn/maven.config
