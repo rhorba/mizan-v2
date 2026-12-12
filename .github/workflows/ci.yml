@@ -42,6 +42,8 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
+          # Keeps its own small key (validate-phase plugins only). test-backend uses a separate
+          # key so the full repository it resolves is saved too (HTTP 429, 2026-12-12).
           cache: maven
       - name: Java — Enforcer, Spotless, Checkstyle
         run: ./mvnw -B -ntp validate
@@ -81,7 +83,8 @@ jobs:
 
   test-backend:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Room for .mvn/maven.config's download retries when the cache is cold.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -91,6 +94,11 @@ jobs:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
+          # This job resolves every dependency and plugin, so it needs its own key: lint saves
+          # the pom-only key first with just the validate-phase plugins.
+          cache-dependency-path: |
+            **/pom.xml
+            .mvn/maven.config
       - name: Unit + architecture tests, JaCoCo gate 80 %
         # Formatting and Checkstyle already run in the lint job.
         run: ./mvnw -B -ntp verify -Dspotless.check.skip=true -Dcheckstyle.skip=true

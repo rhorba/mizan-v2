@@ -98,3 +98,6 @@ Owner chose "add a short exception" (over waiting). 6 nginx CVEs fixed in 1.30.7
 
 ### [2026-12-12] DECISION — retry Maven Central downloads (owner said yes)
 .mvn/maven.config raises the resolver's HTTP retries from 3 to 8, 10 s apart (Maven 3.10.0 ships Resolver 2.0.24; 429 and 503 are retried by default, honouring Retry-After). The app image fetches the Maven distribution with up to 5 spaced tries before building, because the wrapper's wget does not retry. Rejected: a Maven mirror or proxy (new infrastructure for a transient limit).
+
+### [2026-12-12] DECISION — test-backend owns the Maven cache
+test-backend keys its cache on `**/pom.xml` + `.mvn/maven.config` (its own key, so the full repository is saved); lint keeps the default pom-only key. A first try made lint read-only on the new key: lint then started cold and hit its 10 min timeout on 429s (run 48976024703), so lint went back to its own key. test-backend timeout 15 → 25 min so the first cold run can ride out download retries. The first green main run seeds the cache; later runs download only what changed.

@@ -142,3 +142,6 @@ Once mizan-api passes, the stack job reaches mizan-keycloak:local and these thre
 
 ### [2026-12-12] CI RED on main run 48961699088 after PR #79 merged: Maven Central HTTP 429
 Attempt 1: publish mizan-analyzer failed when busybox wget in the build stage fetched the Maven 3.10.0 distribution (no retry), and fail-fast cancelled the other publish jobs. Attempt 2 (owner re-ran all jobs): test-backend could not resolve the JaCoCo plugin after the resolver's default 3 retries. Promote skipped both times; preprod unchanged. Third 429 of the day. Fix: fix/maven-download-retries.
+
+### [2026-12-12] ROOT CAUSE — Maven 429s: test-backend never kept a full Maven cache
+Main run 48974490459 (after PR #80): test-backend spent 15 min retrying 429s and hit its timeout. setup-java keys the Maven cache on the pom hashes only; lint (`./mvnw validate`) finishes first and saves that key with ~42 MB, so test-backend restores almost nothing, downloads most dependencies from Maven Central on every run, and can never save (key exists). Fix: fix/maven-cache-key.
