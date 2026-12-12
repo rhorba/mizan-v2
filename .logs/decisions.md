@@ -101,3 +101,6 @@ Owner chose "add a short exception" (over waiting). 6 nginx CVEs fixed in 1.30.7
 
 ### [2026-12-12] DECISION — test-backend owns the Maven cache
 test-backend keys its cache on `**/pom.xml` + `.mvn/maven.config` (its own key, so the full repository is saved); lint keeps the default pom-only key. A first try made lint read-only on the new key: lint then started cold and hit its 10 min timeout on 429s (run 48976024703), so lint went back to its own key. test-backend timeout 15 → 25 min so the first cold run can ride out download retries. The first green main run seeds the cache; later runs download only what changed.
+
+### [2026-12-12] DECISION — Maven through Google's mirror of Maven Central (owner chose it)
+After #80 and #81, main run 48977715265 still failed: Maven Central refused every download from GitHub runners for 12 minutes, warm cache or not. Owner chose "use Google's mirror" over "wait and re-run later". .mvn/settings.xml (loaded with -gs from .mvn/maven.config, so it merges with ~/.m2/settings.xml) mirrors central to maven-central.storage-download.googleapis.com; the wrapper's distributionUrl and the two Kafka jar ADDs use the same host. The Maven 3.10.0 zip and both jars from the mirror match the pinned SHA-256s; a cold local resolve of mizan-api pulled all 900 files from the mirror.

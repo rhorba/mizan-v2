@@ -19,9 +19,9 @@ COPY ${MODULE}/src ${MODULE}/src
 # Tests, formatting and coverage run in CI (./mvnw verify); the image build only packages.
 # sharing=locked: compose/bake build api and analyzer in parallel; they must not write the same
 # Maven repository at once (seen locally as an intermittent build failure).
-# The wrapper fetches Maven itself with busybox wget, which has no retry, and Maven Central
-# answers HTTP 429 under load (2026-12-12 publish), so fetch it first with a few spaced tries.
-# Artifact downloads retry through .mvn/maven.config.
+# The wrapper fetches Maven itself with busybox wget, which has no retry, so fetch it first with
+# a few spaced tries. Maven and every artifact come from Google's mirror of Maven Central
+# (.mvn/wrapper/maven-wrapper.properties, .mvn/settings.xml); downloads retry via .mvn/maven.config.
 RUN --mount=type=cache,target=/root/.m2,sharing=locked \
     for try in 1 2 3 4 5; do \
       ./mvnw -q -v >/dev/null && break; \

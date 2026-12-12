@@ -573,3 +573,5 @@ Main run 41123454334 re-run green; publish/promote done, env/preprod 0253993. Fa
 ### [2026-12-12] Keycloak 26.8.1 → 26.8.2-4 (owner chose "try a newer Keycloak image" over renewing the expired exceptions). Digest b12c63c2… is the 26.8.2-4 / latest manifest list published 2026-12-07 (read from Docker Hub's mirror of the same tags; quay.io not reachable from this session, CI pulls from quay.io and is the check). KeycloakTokenTests container tag bumped to match.
 
 ### [2026-12-12] fix/maven-download-retries — .mvn/maven.config (resolver retries 8 × 10 s) and a spaced retry for the Maven distribution download in docker/spring-app.Dockerfile. Checked locally that Maven 3.10.0 reads the config; CI on the PR is the real check.
+
+### [2026-12-12] fix/maven-google-mirror — Maven, project dependencies and the Kafka jars come from Google's mirror of Maven Central. Checked locally: effective settings show the mirror from the root and from a module directory, ./mvnw fetched and verified Maven 3.10.0 from it, and a cold `dependency:resolve` for mizan-api succeeded with every download from the mirror.
