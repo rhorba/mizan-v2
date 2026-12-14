@@ -117,7 +117,7 @@ services:
   # Virus scanning (Sprint 2). First start downloads ~300 MB of signatures, so it is opt-in:
   #   docker compose --profile apps --profile av up -d --wait   (and MIZAN_CLAMAV_HOST=clamav in .env)
   clamav:
-    image: clamav/clamav:1.5.4
+    image: clamav/clamav:1.5.5
     profiles: [av]
     volumes:
       # CI points CLAMAV_DB at a cached host directory so signatures are not re-downloaded.
