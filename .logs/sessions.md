@@ -101,3 +101,17 @@ Resumed from SESSION_END 2026-10-31. Target: finish B5 (7.4): public smoke, vide
 ### [2026-11-02] SESSION_END — Sprint 6 v2.0 live; alerts closed
 Done: 43 alerts closed, all workloads non-root above UID 10000, Kafka 4.4.0, otel-lgtm rebuilt with signed plugins, CSP sign-in fix (#36), backups proven unattended, restore proven with contract data, public smoke passed, video .recordings/v2.0-2026-11-02.webm, coverage 95.3%.
 Next: merge chore/s6-release-close. Owner: rotate Gmail app password and Anthropic key (expires 2026-11-25). Watch: R-ANALYZER-REDELIVERY, R-BACKUP-ALERT, 3 Keycloak exceptions expire 2026-11-30, Tempo plugin false positives expire 2027-02-01, owner IP dynamic, otel-lgtm pins need manual upgrades.
+
+### [2026-11-03] SESSION_START — post-v2.0
+Resumed from SESSION_END 2026-11-02. PR #37 merged, main 03593b0 green, uptime green. Backlog (Epics 1–7) complete. Open: R-ANALYZER-REDELIVERY (MEDIUM), R-BACKUP-ALERT, key rotations (Anthropic expires 11-25), 3 Keycloak exceptions expire 11-30. Phase: UNDERSTAND.
+
+### [2026-11-14] SESSION_START — post-v2.0 maintenance
+Resumed from SESSION_END 2026-11-03. main 03593b0 green. Open: R-ANALYZER-REDELIVERY (MEDIUM), R-BACKUP-ALERT (LOW-MEDIUM), Anthropic key expires 2026-11-25 (11 days), 3 Keycloak Trivy exceptions expire 2026-11-30 (16 days). Phase: UNDERSTAND.
+
+### [2026-12-01] NOTE FROM HDRA SESSION — changes on the shared OCI node (read on next session start)
+Written by a Claude session working in ../hdra (story 0.4 WebSocket spike), at the owner's request. Nothing in this repo was committed.
+- Terraform: `infra/terraform/main/terraform.tfvars` (git-ignored) `admin_cidr` [owner IP]/32 → [owner IP]/32 (owner's ISP IP changed). Applied with the pinned 1.16.5 image: 1 change (oci_core_security_list.node, SSH rule source only), 0 add, 0 destroy. State in the OCI bucket is current.
+- Cluster: temporary namespace `hdra-spike` (echo pod + Traefik route) for the spike; to be deleted when it finishes — the outcome is appended below. No Mizan namespace, Argo CD app or Traefik config touched.
+- Laptop: kubeconfig copied to ~/.kube/oci-k3s.yaml (outside this repo); SSH tunnel to 6443 used during the spike.
+- Update: `hdra-spike` namespace NOT created yet (hdra session paused); nothing on the cluster changed so far.
+- Update 2026-12-01 11:35: spike ran and `hdra-spike` was deleted (confirmed NotFound). Mizan namespaces, Argo CD and Traefik config untouched. Remaining change from the hdra session: only the SSH `admin_cidr` (now [owner IP]/32), applied via Terraform.
