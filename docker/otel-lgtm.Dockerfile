@@ -73,7 +73,7 @@ FROM prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b
 # full UBI image: upgrade a copy of the image's root, then copy only the files of the packages that
 # changed, plus the rpm database, into the image (copying the whole root would duplicate it).
 FROM ${LGTM_IMAGE} AS lgtm
-FROM redhat/ubi9:9.9@sha256:b53a088876cc7b894a4facb45f9e9833bd13f33c017208932ad24d263314c7b9 AS ospatch
+FROM redhat/ubi9:9.9@sha256:2d21cd0f4df65ece0483d3c4469887d09070077ebef20efb9f3da67016718096 AS ospatch
 COPY --from=lgtm / /mnt/rootfs/
 RUN set -eu; root=/mnt/rootfs; \
     pkgs() { rpm --root "$root" -qa --qf '%{NAME}\t%{EVR}.%{ARCH}\n' | grep -v '^gpg-pubkey' | sort; }; \
