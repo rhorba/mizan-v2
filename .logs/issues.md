@@ -152,3 +152,8 @@ Main run 48974490459 (after PR #80): test-backend spent 15 min retrying 429s and
 - Security: source scan clean; 7 images have 0 fixable HIGH/CRITICAL. mizan-otel-lgtm: 18 HIGH left (5 CVEs in each of the prometheus 13.3.2, tempo 13.5.1 and pyroscope 13.0.11 datasource plugins, built with Go 1.27.3); these are the newest plugin releases. Owner decision needed.
 - Not checked: arm64 images (built by publish on main).
 - Status: fail
+
+### [2027-01-01] [VERIFY] — fix/ci-cves-2027-01 with the owner's plugin exceptions
+- Tests: unchanged since the previous entry (only trivyignore.yaml and logs changed): Java 193, web 133, E2E 5 passed, 0 failed
+- Security: pass; all 8 images and the source scan have 0 unaccepted fixable HIGH/CRITICAL (amd64; arm64 is scanned by publish on main)
+- Status: pass

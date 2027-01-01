@@ -27,3 +27,53 @@ vulnerabilities:
       v1.71.0/v0.165.0, #16280), a memory DoS. Tempo's OTLP receivers in otel-lgtm's tempo-config.yaml
       listen only on 127.0.0.1:4417 and 127.0.0.1:4418 and are fed only by the in-container collector,
       which is built with v1.73.0. Remove when a Tempo release has the fix (checked 2026-12-12).
+
+  # Prometheus, Tempo and Pyroscope datasource plugins: 13.3.2, 13.5.1 and 13.0.11 are the newest
+  # releases (checked 2027-01-01) and are built with Go 1.27.3 and an older golang.org/x/net. The
+  # plugins are signed by Grafana, so they are not rebuilt here. Accepted by the owner 2027-01-01.
+  # Remove when releases built with Go 1.27.5 and x/net 0.64.0 or later are out.
+  - id: CVE-2026-97044
+    paths:
+      - "otel-lgtm/grafana/data/plugins-bundled/prometheus/gpx_grafana-prometheus-datasource_*"
+      - "otel-lgtm/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_*"
+      - "otel-lgtm/grafana/data/plugins-bundled/grafana-pyroscope-datasource/gpx_grafana-pyroscope-datasource_*"
+    expired_at: 2027-01-31
+    statement: >-
+      Low exposure. CPU use on a very long Unicode hostname. The plugins
+      only call the data stores on 127.0.0.1 in the same container, and Grafana requires a login.
+  - id: CVE-2026-97048
+    paths:
+      - "otel-lgtm/grafana/data/plugins-bundled/prometheus/gpx_grafana-prometheus-datasource_*"
+      - "otel-lgtm/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_*"
+      - "otel-lgtm/grafana/data/plugins-bundled/grafana-pyroscope-datasource/gpx_grafana-pyroscope-datasource_*"
+    expired_at: 2027-01-31
+    statement: >-
+      Low exposure. Memory use on a crafted Content-Type or Content-Disposition header. The plugins
+      only call the data stores on 127.0.0.1 in the same container, and Grafana requires a login.
+  - id: CVE-2026-97049
+    paths:
+      - "otel-lgtm/grafana/data/plugins-bundled/prometheus/gpx_grafana-prometheus-datasource_*"
+      - "otel-lgtm/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_*"
+      - "otel-lgtm/grafana/data/plugins-bundled/grafana-pyroscope-datasource/gpx_grafana-pyroscope-datasource_*"
+    expired_at: 2027-01-31
+    statement: >-
+      Low exposure. Memory use on a crafted Content-Disposition header. The plugins
+      only call the data stores on 127.0.0.1 in the same container, and Grafana requires a login.
+  - id: CVE-2026-97050
+    paths:
+      - "otel-lgtm/grafana/data/plugins-bundled/prometheus/gpx_grafana-prometheus-datasource_*"
+      - "otel-lgtm/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_*"
+      - "otel-lgtm/grafana/data/plugins-bundled/grafana-pyroscope-datasource/gpx_grafana-pyroscope-datasource_*"
+    expired_at: 2027-01-31
+    statement: >-
+      Low exposure. CPU and memory use on crafted JSON. The plugins
+      only call the data stores on 127.0.0.1 in the same container, and Grafana requires a login.
+  - id: CVE-2026-97053
+    paths:
+      - "otel-lgtm/grafana/data/plugins-bundled/prometheus/gpx_grafana-prometheus-datasource_*"
+      - "otel-lgtm/grafana/data/plugins-bundled/tempo/gpx_grafana-tempo-datasource_*"
+      - "otel-lgtm/grafana/data/plugins-bundled/grafana-pyroscope-datasource/gpx_grafana-pyroscope-datasource_*"
+    expired_at: 2027-01-31
+    statement: >-
+      Low exposure. Needs an https:// proxy; the deployment manifest sets no proxy. The plugins
+      only call the data stores on 127.0.0.1 in the same container, and Grafana requires a login.
