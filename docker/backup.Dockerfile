@@ -6,6 +6,8 @@ LABEL org.opencontainers.image.source="https://github.com/rhorba/mizan-v2"
 # gosu only serves the server entrypoint (this job starts as uid 10070) and carries an old Go
 # runtime. Alpine fixes reach the repositories before a new postgres digest does, so take every
 # fixed package at build time (the server binaries are not apk packages, so pg_dump is unchanged).
+# Change the date to take new package fixes: CI caches this layer, so an old upgrade is reused otherwise.
+ARG OS_PATCH_DATE=2027-01-01
 RUN addgroup -S -g 10070 backup && adduser -S -D -H -u 10070 -G backup backup \
     && apk add --no-cache age curl \
     && apk upgrade --no-cache \

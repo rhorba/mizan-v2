@@ -26,12 +26,4 @@ vulnerabilities:
       Not reachable. The fix bounds the zstd decoder window in configgrpc/confighttp (collector
       v1.71.0/v0.165.0, #16280), a memory DoS. Tempo's OTLP receivers in otel-lgtm's tempo-config.yaml
       listen only on 127.0.0.1:4417 and 127.0.0.1:4418 and are fed only by the in-container collector,
-      which is built with v1.72.0. Remove when a Tempo release has the fix (checked 2026-12-12).
-  # Grafana server: 13.3.2 is the newest release, and its build fails with the fixed openfga.
-  - id: CVE-2026-137181
-    paths: ["otel-lgtm/grafana/bin/grafana"]
-    expired_at: 2027-01-31
-    statement: >-
-      Not reachable. Grafana uses openfga only in pkg/services/authz/zanzana, behind the
-      experimental feature toggle "zanzana", off by default; mizan sets no feature toggles.
-      Remove when a Grafana release ships openfga 1.23.0 or later (checked 2026-12-12).
+      which is built with v1.73.0. Remove when a Tempo release has the fix (checked 2026-12-12).
