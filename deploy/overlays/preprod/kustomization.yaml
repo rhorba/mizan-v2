@@ -27,25 +27,25 @@ configMapGenerator:
 images:
   - name: mizan-api
     newName: ghcr.io/rhorba/mizan-api
-    newTag: "unreleased"
+    newTag: "8b314be89b69f1072b2018431568815b7e925761"
   - name: mizan-analyzer
     newName: ghcr.io/rhorba/mizan-analyzer
-    newTag: "unreleased"
+    newTag: "8b314be89b69f1072b2018431568815b7e925761"
   - name: mizan-web
     newName: ghcr.io/rhorba/mizan-web
-    newTag: "unreleased"
+    newTag: "8b314be89b69f1072b2018431568815b7e925761"
   - name: mizan-keycloak
     newName: ghcr.io/rhorba/mizan-keycloak
-    newTag: "unreleased"
+    newTag: "8b314be89b69f1072b2018431568815b7e925761"
   - name: mizan-backup
     newName: ghcr.io/rhorba/mizan-backup
-    newTag: "unreleased"
+    newTag: "8b314be89b69f1072b2018431568815b7e925761"
   - name: mizan-clamav
     newName: ghcr.io/rhorba/mizan-clamav
-    newTag: "unreleased"
+    newTag: "8b314be89b69f1072b2018431568815b7e925761"
   - name: mizan-kafka
     newName: ghcr.io/rhorba/mizan-kafka
-    newTag: "unreleased"
+    newTag: "8b314be89b69f1072b2018431568815b7e925761"
   - name: mizan-otel-lgtm
     newName: ghcr.io/rhorba/mizan-otel-lgtm
-    newTag: "unreleased"
+    newTag: "8b314be89b69f1072b2018431568815b7e925761"
