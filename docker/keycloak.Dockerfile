@@ -2,7 +2,7 @@
 # Keycloak with build-time options baked in, so it starts with `start --optimized`
 # instead of re-running the Quarkus build on every boot (start-dev does).
 
-ARG KEYCLOAK_IMAGE=quay.io/keycloak/keycloak:26.8.2-4@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+ARG KEYCLOAK_IMAGE=quay.io/keycloak/keycloak:26.8.4-2@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
 
 # The build only writes Java artifacts under /opt/keycloak, so it runs natively; under QEMU
 # (arm64 image on an amd64 runner) kc.sh build took over 8 minutes.

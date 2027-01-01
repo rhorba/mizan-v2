@@ -2,8 +2,8 @@
 # Builds one Spring Boot module of the Maven reactor. Build context: repository root.
 #   docker build -f docker/spring-app.Dockerfile --build-arg MODULE=mizan-api -t mizan-api .
 
-ARG JDK_IMAGE=eclipse-temurin:25.0.4.1_1-jdk-alpine@sha256:1e20ead9eec7234db293f1913438090d533ed47c0b9e12dc8c7627a802a44ed6
-ARG JRE_IMAGE=eclipse-temurin:25.0.4.1_1-jre-alpine@sha256:b7528962e65d43064d8a8b67ba175367896bc948363ea2d3fcd7f10d34e1f048
+ARG JDK_IMAGE=eclipse-temurin:25.0.5.1_2-jdk-alpine@sha256:22edbb1021420ae6e248519d1af07577742314d67d4c60fcbb2e285b7e47fa78
+ARG JRE_IMAGE=eclipse-temurin:25.0.5.1_2-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89
 
 # === Build === the jar is the same on every platform, so build natively (no QEMU for Maven).
 FROM --platform=$BUILDPLATFORM ${JDK_IMAGE} AS build
@@ -38,6 +38,8 @@ FROM ${JRE_IMAGE}
 LABEL org.opencontainers.image.source="https://github.com/rhorba/mizan-v2"
 # Alpine fixes reach the repositories before a new Temurin digest does (2026-12: busybox, expat,
 # libfontenc, OpenSSL HIGH CVEs on the pinned digest), so take every fixed package at build time.
+# Change the date to take new package fixes: CI caches this layer, so an old upgrade is reused otherwise.
+ARG OS_PATCH_DATE=2027-01-01
 RUN apk upgrade --no-cache && addgroup -S -g 10001 app && adduser -S -D -H -u 10001 -G app app
 WORKDIR /app
 # Least-changing layers first so dependency layers stay cached between builds.

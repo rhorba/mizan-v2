@@ -325,6 +325,8 @@ jobs:
           cache-to: type=gha,scope=kafka,mode=max
       - name: Trivy — images (fixable HIGH/CRITICAL)
         run: |
+          # Scan every image before failing, so one run shows all the findings.
+          failed=()
           for image in mizan-api:local mizan-analyzer:local mizan-keycloak:local mizan-web:local mizan-backup:local mizan-clamav:local mizan-kafka:local; do
             echo "::group::$image"
             ignore=()
@@ -336,9 +338,13 @@ jobs:
             fi
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/repo:ro" "$TRIVY_IMAGE" \
               image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
-              "${ignore[@]}" "$image"
+              "${ignore[@]}" "$image" || failed+=("$image")
             echo "::endgroup::"
           done
+          if (( ${#failed[@]} )); then
+            echo "::error::Trivy failed for: ${failed[*]}"
+            exit 1
+          fi
       - name: Stop stack
         if: always()
         run: docker compose --profile '*' down -v

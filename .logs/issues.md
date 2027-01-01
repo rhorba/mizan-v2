@@ -145,3 +145,15 @@ Attempt 1: publish mizan-analyzer failed when busybox wget in the build stage fe
 
 ### [2026-12-12] ROOT CAUSE — Maven 429s: test-backend never kept a full Maven cache
 Main run 48974490459 (after PR #80): test-backend spent 15 min retrying 429s and hit its timeout. setup-java keys the Maven cache on the pom hashes only; lint (`./mvnw validate`) finishes first and saves that key with ~42 MB, so test-backend restores almost nothing, downloads most dependencies from Maven Central on every run, and can never save (key exists). Fix: fix/maven-cache-key.
+
+### [2027-01-01] [VERIFY] — fix/ci-cves-2027-01 (local, amd64)
+- Tests: API 154 + analyzer 39 passed, web 133 passed, E2E 5 passed / 1 skipped (paid model call). First Java run: KeycloakTokenTests timed out starting its container while scans and web tests ran in parallel; passed alone and in the full rerun.
+- Runtime: mizan-web and mizan-otel-lgtm start non-root with a read-only root; Grafana reads test metrics, logs and traces; dashboard and 5 alert rules load.
+- Security: source scan clean; 7 images have 0 fixable HIGH/CRITICAL. mizan-otel-lgtm: 18 HIGH left (5 CVEs in each of the prometheus 13.3.2, tempo 13.5.1 and pyroscope 13.0.11 datasource plugins, built with Go 1.27.3); these are the newest plugin releases. Owner decision needed.
+- Not checked: arm64 images (built by publish on main).
+- Status: fail
+
+### [2027-01-01] [VERIFY] — fix/ci-cves-2027-01 with the owner's plugin exceptions
+- Tests: unchanged since the previous entry (only trivyignore.yaml and logs changed): Java 193, web 133, E2E 5 passed, 0 failed
+- Security: pass; all 8 images and the source scan have 0 unaccepted fixable HIGH/CRITICAL (amd64; arm64 is scanned by publish on main)
+- Status: pass

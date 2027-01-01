@@ -579,3 +579,11 @@ Main run 41123454334 re-run green; publish/promote done, env/preprod 0253993. Fa
 ### [2026-12-12] fix/clamav-base-cves — clamav/clamav-debian 1.5.4 → 1.5.5 (index digest 486d0e5f…, amd64 and arm64 checked on Docker Hub) plus `apt-get upgrade`; ci.yml stack job builds and Trivy-scans mizan-clamav and mizan-kafka. Not built locally (no Docker daemon): CI on the PR is the check.
 
 ### [2026-12-12] fix/otel-lgtm-0.43 — docker/otel-lgtm.Dockerfile on grafana/otel-lgtm 0.43.0 (digest 6e5adca8…), Tempo v3.1.2, Pyroscope v2.5.1, collector 0.166.0, Prometheus 3.17.0 (prom/prometheus digest a6f2ddb4…, amd64 and arm64), newer datasource plugins (sha256 from grafana.com); two time-boxed Trivy exceptions; ci.yml otel-lgtm-scan job for pull requests. Checked locally: Tempo, Pyroscope and the collector compile for amd64 with Go 1.27.5, `go version -m` shows the fixed modules, Prometheus 3.17.0 starts with otel-lgtm 0.43.0's flags and prometheus.yaml. No Docker daemon here, so the image itself is built and scanned by CI on the PR.
+
+### [2027-01-01] fix/ci-cves-2027-01 — fixable HIGH/CRITICAL CVEs that turned CI red (runs 53040581576, 52132653591)
+- Understand: owner asked for the fix on a local branch, tested, shown before any push.
+- Approach: take fixed releases; rebuild from source only where no release exists; no new exception without the owner.
+- Execute: Spring Boot 4.1.4 (Tomcat 11.0.30), Temurin 25.0.5.1, Keycloak 26.8.4-2, nginx 1.30.9 (official image, set up to run unprivileged), js-yaml 4.3.3, parse5 8.1.1. otel-lgtm 0.44.0 with Grafana 13.4.1, collector 0.167.0, Loki and Prometheus now rebuilt with Go 1.27.5 and x/net 0.64.0 like Tempo and Pyroscope; unused azure, elasticsearch, stackdriver and zipkin datasource plugins removed.
+- CI: OS_PATCH_DATE in the Dockerfiles refreshes the cached package-upgrade layer; the stack scan covers every image before failing.
+- Exceptions removed: Keycloak (2), web (6), Grafana openfga (1).
+- Not pushed.
